@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Mãe e Pai, com todo o amor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: carinhoso e brincalhão — a vida dos pais tratada como uma estreia de cinema.
+IDEA: uma sessão de cinema: letreiro, cortina, contagem do projetor, cartaz, cenas com roteiro, elenco, créditos.
+PICTURE: a tela grande do projetor exibindo as fotos, com a película (rolo de filme) logo abaixo.
+COLOUR and TYPE: veludo vermelho-sangue, preto de sala escura, luz quente de lâmpada; Bebas Neue (letreiro), DM Serif Display (títulos), Courier Prime (roteiro).
+LAYOUT: sequência de cenas em faixas largas, cada uma um "momento" da sessão.
+*/
+:root{color-scheme:dark;
+  --black:#0b0708;--velvet:#7a0f1c;--velvet-d:#3d060d;--bulb:#ffd98a;--light:#fff3dc;--ink:#f2e6d8;--dim:#a8968a;--red:#d2283c}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--ink);font:16px/1.6 'DM Sans',sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible{outline:2px solid var(--bulb);outline-offset:3px}
+
+/* grão de filme por cima de tudo */
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:300;opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .6s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+/* ============ LOBBY / LETREIRO ============ */
+#lobby{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,#2a0a10 0%,#0b0708 70%)}
+#lobby.gone{opacity:0;visibility:hidden;transition:opacity .8s, visibility .8s}
+.marquee{position:relative;text-align:center;padding:clamp(26px,5vw,46px) clamp(24px,6vw,70px);
+  background:linear-gradient(#1c0b0d,#120708);border-radius:14px;box-shadow:0 0 80px rgba(255,190,90,.18),0 30px 60px rgba(0,0,0,.6);
+  width:min(640px,90vw)}
+.bulbs{position:absolute;inset:10px;border-radius:8px;pointer-events:none;
+  background:
+   radial-gradient(circle,var(--bulb) 3px,transparent 4px) 0 0/26px 26px repeat-x,
+   radial-gradient(circle,var(--bulb) 3px,transparent 4px) 0 100%/26px 26px repeat-x,
+   radial-gradient(circle,var(--bulb) 3px,transparent 4px) 0 0/26px 26px repeat-y,
+   radial-gradient(circle,var(--bulb) 3px,transparent 4px) 100% 0/26px 26px repeat-y;
+  filter:drop-shadow(0 0 6px #ffb84a);animation:chase 1.2s steps(2) infinite}
+@keyframes chase{50%{background-position:13px 0,13px 100%,0 13px,100% 13px}}
+.marquee .now{font-family:'Bebas Neue',sans-serif;letter-spacing:.3em;color:var(--red);font-size:clamp(1rem,2.4vw,1.3rem)}
+.marquee h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(3.4rem,11vw,6.6rem);line-height:.9;color:var(--light);
+  text-shadow:0 0 18px rgba(255,200,120,.55);margin:8px 0 4px}
+.marquee h1 span{color:var(--bulb)}
+.marquee p{font-family:'DM Serif Display',serif;font-style:italic;color:var(--dim);font-size:clamp(1.05rem,2.4vw,1.3rem)}
+.ticket{margin-top:28px;display:inline-flex;align-items:center;gap:14px;padding:14px 28px;background:var(--red);color:#fff;
+  font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.12em;position:relative;
+  -webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  transition:transform .25s, background .25s}
+.ticket:hover{transform:rotate(-2deg) scale(1.05);background:#e83a4e}
+.ticket small{font-family:'Courier Prime',monospace;font-size:.75rem;letter-spacing:0;border-left:2px dashed rgba(255,255,255,.5);padding-left:14px;line-height:1.2;text-align:left}
+
+/* cortinas */
+.curtain{position:fixed;top:0;bottom:0;width:51%;z-index:190;pointer-events:none;
+  background:
+   linear-gradient(180deg,rgba(0,0,0,.35),transparent 18%,transparent 85%,rgba(0,0,0,.5)),
+   repeating-linear-gradient(90deg,var(--velvet-d) 0,var(--velvet) 22px,#a3172a 34px,var(--velvet) 48px,var(--velvet-d) 70px);
+  transition:transform 2.2s cubic-bezier(.7,0,.25,1)}
+.curtain.l{left:0;transform:translateX(-100%)}.curtain.r{right:0;transform:translateX(100%)}
+.curtain.closed{transform:none}
+.valance{position:absolute;left:0;right:0;top:0;height:54px;z-index:195;pointer-events:none;
+  background:repeating-radial-gradient(ellipse at 50% 0,#a3172a 0 18px,var(--velvet-d) 34px) 0 0/90px 100%;
+  box-shadow:0 8px 20px rgba(0,0,0,.6);transform:translateY(-100%);transition:transform 1s}
+.valance.on{transform:none}
+
+/* contagem do projetor */
+#leader{position:fixed;inset:0;z-index:180;background:#1a1512;display:none;place-items:center}
+#leader.on{display:grid}
+.lead-ring{position:relative;width:min(60vmin,420px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:#d8cdb8;box-shadow:0 0 0 10px #1a1512,0 0 0 14px #d8cdb8}
+.lead-ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(rgba(0,0,0,.45) var(--a,0deg),transparent 0)}
+.lead-ring::after{content:"";position:absolute;left:50%;top:-14%;bottom:-14%;width:2px;background:#1a1512;box-shadow:0 0 0 0 #000}
+.lead-cross{position:absolute;top:50%;left:-14%;right:-14%;height:2px;background:#1a1512}
+#leadNum{position:relative;font-family:'Bebas Neue',sans-serif;font-size:min(42vmin,300px);line-height:1;color:#1a1512}
+
+/* ============ CARTAZ ============ */
+.poster-band{min-height:100vh;display:grid;place-items:center;padding:90px max(5vw,16px) 60px;
+  background:radial-gradient(ellipse at 50% 0,rgba(255,210,140,.16),transparent 60%)}
+.poster{width:min(520px,92vw);aspect-ratio:27/40;position:relative;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);
+  background:#120a0a;opacity:0;transform:translateY(30px) scale(.98);transition:opacity 1.4s, transform 1.4s}
+.poster.in{opacity:1;transform:none}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:saturate(.9) contrast(1.05)}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,5,6,.7) 0%,transparent 26%,transparent 48%,rgba(10,5,6,.92) 78%,#0b0708 100%)}
+.p-top{position:absolute;top:0;left:0;right:0;z-index:2;text-align:center;padding:22px 16px 0;font-family:'Bebas Neue';letter-spacing:.35em;font-size:clamp(.95rem,2.6vw,1.2rem);color:var(--light)}
+.p-top b{font-weight:400;color:var(--bulb)}
+.p-bot{position:absolute;left:0;right:0;bottom:0;z-index:2;text-align:center;padding:0 22px 22px}
+.laurel{display:inline-block;font-family:'DM Serif Display';font-style:italic;font-size:.85rem;color:var(--bulb);line-height:1.15;
+  padding:4px 26px;position:relative;margin-bottom:10px}
+.laurel::before,.laurel::after{content:"❦";position:absolute;top:50%;transform:translateY(-50%);font-size:1.5rem;font-style:normal}
+.laurel::before{left:0;transform:translateY(-50%) scaleX(-1)}.laurel::after{right:0}
+.p-title{font-family:'DM Serif Display',serif;font-size:clamp(2.3rem,8.4vw,3.6rem);line-height:.95;color:var(--light);text-wrap:balance}
+.p-title i{color:var(--red)}
+.p-tag{font-family:'DM Serif Display';font-style:italic;color:var(--dim);margin:8px 0 12px;font-size:clamp(.95rem,2.4vw,1.05rem)}
+.billing{font-family:'Bebas Neue';color:#8f8078;font-size:clamp(.62rem,1.7vw,.74rem);letter-spacing:.08em;line-height:1.25;border-top:1px solid #3a2a28;padding-top:10px}
+.billing b{color:var(--ink);font-weight:400;font-size:1.25em}
+.scroll-hint{margin-top:34px;font-family:'Courier Prime';color:var(--dim);text-align:center;font-size:.95rem}
+.scroll-hint span{display:block;font-size:1.4rem;animation:bob 1.6s ease-in-out infinite;color:var(--bulb)}
+@keyframes bob{50%{transform:translateY(6px)}}
+
+/* ============ CABEÇALHOS DE ATO ============ */
+.band{padding:clamp(60px,9vw,120px) max(5vw,16px)}
+.act{max-width:1240px;margin:0 auto 40px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.act .num{font-family:'Bebas Neue';font-size:clamp(4rem,10vw,7rem);line-height:.8;color:var(--red)}
+.act h2{font-family:'DM Serif Display',serif;font-weight:400;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.05;color:var(--light);text-wrap:balance}
+.act p{color:var(--dim);max-width:46ch;font-size:1.02rem;margin-top:6px}
+
+/* ============ TELA + PELÍCULA ============ */
+.theater{max-width:1240px;margin:0 auto}
+.screen-wrap{position:relative;padding:0 0 30px}
+.beam{position:absolute;left:50%;bottom:-120px;width:140%;height:120%;transform:translateX(-50%);pointer-events:none;
+  background:conic-gradient(from 180deg at 50% 100%,transparent 160deg,rgba(255,225,170,.09) 172deg,rgba(255,225,170,.13) 180deg,rgba(255,225,170,.09) 188deg,transparent 200deg);
+  filter:blur(6px);z-index:0}
+.screen{position:relative;z-index:1;aspect-ratio:16/9;width:min(100%,calc(68vh*16/9));margin:0 auto;background:#000;overflow:hidden;border-radius:4px;
+  box-shadow:0 0 0 6px #1b1213,0 0 70px rgba(255,220,160,.15),0 30px 70px rgba(0,0,0,.8);animation:flicker 5s infinite}
+@keyframes flicker{0%,100%{filter:brightness(1)}47%{filter:brightness(1)}48%{filter:brightness(.88)}49%{filter:brightness(1.04)}50%{filter:brightness(1)}}
+.screen .bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45) saturate(1.2);transition:background-image .6s}
+.screen .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s, transform 6s ease-out}
+.screen .shot.fade{opacity:0}
+.screen .shot.zoom{transform:scale(1.04)}
+.screen .vignette{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.75);pointer-events:none}
+.screen .scene-no{position:absolute;left:16px;top:12px;font-family:'Bebas Neue';letter-spacing:.2em;color:rgba(255,243,220,.8);font-size:1rem;
+  background:rgba(0,0,0,.4);padding:4px 10px;border-radius:3px}
+.script-card{position:relative;z-index:1;margin:26px auto 0;max-width:760px;background:#f4ecdc;color:#1d1715;padding:22px clamp(20px,4vw,40px);
+  font-family:'Courier Prime',monospace;font-size:1rem;line-height:1.55;box-shadow:0 14px 40px rgba(0,0,0,.6);min-height:150px}
+.script-card .slug{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.script-card .action{margin-top:10px;min-height:3.1em}
+.script-card .caret{display:inline-block;width:8px;height:1.05em;background:#1d1715;vertical-align:-2px;animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:24px 0 18px;flex-wrap:wrap}
+.cbtn{min-width:44px;height:44px;padding:0 18px;border:1px solid #4a3532;border-radius:40px;font-family:'Bebas Neue';letter-spacing:.12em;font-size:1.05rem;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .25s,border-color .25s,color .25s}
+.cbtn:hover{border-color:var(--bulb);color:var(--bulb)}
+.cbtn.play{background:var(--red);border-color:var(--red);color:#fff}
+.cbtn.play:hover{background:#e83a4e;color:#fff}
+
+.film{background:#140e0d;padding:20px 0;position:relative;border-radius:3px;
+  --hole:radial-gradient(circle at 50% 50%,#000 0,#000 0) ;}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:12px;
+  background:repeating-linear-gradient(90deg,transparent 0 8px,#2e2321 8px 20px,transparent 20px 28px);opacity:1}
+.film::before{top:4px}.film::after{bottom:4px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px;scrollbar-width:thin;scrollbar-color:#4a3532 transparent}
+.frame{flex:none;width:150px;aspect-ratio:4/3;scroll-snap-align:center;position:relative;overflow:hidden;border:3px solid transparent;border-radius:2px;
+  filter:sepia(.5) brightness(.6);transition:filter .35s,border-color .35s,transform .35s}
+.frame img{width:100%;height:100%;object-fit:cover}
+.frame:hover{filter:sepia(.1) brightness(.9)}
+.frame.on{filter:none;border-color:var(--bulb);transform:translateY(-3px)}
+.frame span{position:absolute;left:4px;bottom:2px;font-family:'Bebas Neue';font-size:.85rem;color:#fff;text-shadow:0 1px 3px #000}
+
+/* ============ ELENCO ============ */
+.cast{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px)}
+.card{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#1a1112;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease, filter .8s;filter:grayscale(.85) contrast(1.1)}
+.card:hover img{transform:scale(1.05);filter:none}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(11,7,8,.95))}
+.card .info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:clamp(18px,3vw,32px)}
+.card .role{font-family:'Courier Prime';color:var(--bulb);font-size:.9rem}
+.card h3{font-family:'Bebas Neue';font-weight:400;font-size:clamp(3rem,7vw,5rem);line-height:.9;color:var(--light);letter-spacing:.02em}
+.card p{color:#cdbdb0;max-width:38ch;font-size:.98rem;margin-top:6px}
+.extras{max-width:1240px;margin:26px auto 0;padding:18px 22px;border:1px dashed #4a3532;border-radius:4px;color:var(--dim);font-family:'Courier Prime';font-size:.95rem}
+.extras b{color:var(--ink)}
+
+/* ============ CRÍTICA ============ */
+.press{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.quote{background:#f4ecdc;color:#1d1715;padding:26px 24px;border-radius:2px;transform:rotate(var(--r));box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.quote .stars{color:var(--red);letter-spacing:.15em;font-size:1.1rem}
+.quote q{display:block;font-family:'DM Serif Display';font-size:1.45rem;line-height:1.2;margin:10px 0 12px}
+.quote cite{font-family:'Courier Prime';font-style:normal;font-size:.85rem;color:#6a5a52}
+.rate{max-width:760px;margin:46px auto 0;text-align:center}
+.rate h3{font-family:'DM Serif Display';font-weight:400;font-size:1.6rem;color:var(--light)}
+.rate .stars-in{display:flex;justify-content:center;gap:6px;margin:14px 0}
+.rate .stars-in button{font-size:2.6rem;color:#4a3532;width:52px;height:52px;line-height:1;transition:color .2s, transform .2s}
+.rate .stars-in button.lit{color:var(--bulb);transform:scale(1.12)}
+.rate output{display:block;min-height:3em;font-family:'Courier Prime';color:var(--ink);font-size:1.05rem}
+
+/* ============ CRÉDITOS ============ */
+.finale{text-align:center;padding:clamp(70px,10vw,130px) max(5vw,16px)}
+.finale .bigbtn{display:inline-flex;align-items:center;gap:12px;padding:18px 34px;border:2px solid var(--bulb);color:var(--bulb);border-radius:60px;
+  font-family:'Bebas Neue';font-size:1.6rem;letter-spacing:.14em;transition:background .3s,color .3s}
+.finale .bigbtn:hover{background:var(--bulb);color:#1a0d0d}
+#credits{position:fixed;inset:0;z-index:250;background:#000;display:none;overflow:hidden}
+#credits.on{display:block}
+.roll{position:absolute;left:0;right:0;top:100%;text-align:center;padding:0 20px 40vh}
+#credits.on .roll{animation:roll 48s linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+.roll h4{font-family:'Bebas Neue';font-weight:400;letter-spacing:.3em;color:var(--dim);font-size:1rem;margin-top:46px}
+.roll .who{font-family:'DM Serif Display';font-size:clamp(1.5rem,4vw,2.2rem);color:var(--light);line-height:1.2}
+.roll .big{font-family:'DM Serif Display';font-size:clamp(2.6rem,8vw,4.6rem);color:var(--light);line-height:1.05;margin:30vh 0 10px}
+.roll .big i{color:var(--red)}
+.roll img{width:min(520px,86vw);margin:40px auto 0;border-radius:3px}
+.roll .end{font-family:'Bebas Neue';letter-spacing:.4em;color:var(--bulb);font-size:1.6rem;margin-top:30vh}
+#credits .x{position:absolute;top:16px;right:16px;z-index:2;font-family:'Bebas Neue';letter-spacing:.14em;color:var(--dim);border:1px solid #333;border-radius:30px;height:44px;padding:0 18px}
+.thanks{max-width:720px;margin:50px auto 0;font-family:'DM Serif Display';font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.35;color:var(--light);text-wrap:balance}
+.thanks em{color:var(--red)}
+footer{padding:30px;text-align:center;font-family:'Courier Prime';color:#6a5a52;font-size:.85rem}
+
+/* música */
+#sound{position:fixed;left:16px;bottom:16px;z-index:150;height:44px;padding:0 16px;border-radius:30px;background:rgba(20,12,12,.85);border:1px solid #4a3532;
+  font-family:'Bebas Neue';letter-spacing:.14em;display:flex;align-items:center;gap:10px;backdrop-filter:blur(6px)}
+#sound i{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+#sound i b{width:3px;height:4px;background:var(--bulb)}
+#sound.on i b{animation:eq .8s ease-in-out infinite}
+#sound.on i b:nth-child(2){animation-delay:.2s}#sound.on i b:nth-child(3){animation-delay:.4s}
+@keyframes eq{50%{height:14px}}
+
+.rv{opacity:0;transform:translateY(30px);transition:opacity 1s,transform 1s}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:760px){
+  .press{grid-template-columns:minmax(0,1fr)}
+  .quote{transform:none}
+  .frame{width:110px}
+}
+@media(max-width:600px){
+  .cast{grid-template-columns:minmax(0,1fr)}
+  .screen{aspect-ratio:4/5;width:min(100%,calc(66vh*4/5))}
+  .act{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv,.poster{opacity:1;transform:none}
+}
+</style>
+</head>
+<body class="locked">
+<div class="grain"></div>
+
+<!-- LOBBY -->
+<div id="lobby">
+  <div class="marquee">
+    <div class="bulbs"></div>
+    <div class="now">hoje em cartaz · sessão única</div>
+    <h1>Mãe <span>&</span> Pai</h1>
+    <p>a história de amor mais bonita que eu já assisti</p>
+    <button class="ticket" id="enter">Entrar na sala <small>FILA A<br>LUGAR 1 ♥</small></button>
+  </div>
+</div>
+<div class="curtain l closed"></div><div class="curtain r closed"></div>
+<div class="valance"></div>
+<div id="leader"><div class="lead-ring" id="ring"><div class="lead-cross"></div><div id="leadNum">3</div></div></div>
+
+<button id="sound" aria-label="Ligar ou desligar a trilha sonora"><i><b></b><b></b><b></b></i><span>Trilha sonora</span></button>
+
+<main>
+<!-- CARTAZ -->
+<section class="poster-band">
+  <div>
+    <div class="poster" id="poster">
+      <img src="fotos/08.webp" alt="Mãe e Pai sorrindo juntos">
+      <div class="p-top">uma produção da <b>nossa família</b></div>
+      <div class="p-bot">
+        <div class="laurel">Vencedores<br>Melhores Pais do Mundo</div>
+        <div class="p-title">O Maior Amor <i>do Mundo</i></div>
+        <div class="p-tag">Começou com um "sim". Nunca mais parou.</div>
+        <div class="billing">estrelando <b>MÃE</b> e <b>PAI</b> · roteiro A VIDA · direção O AMOR · fotografia CELULARES DA FAMÍLIA<br>trilha sonora RISADAS DE DOMINGO · com participação especial de TODA A FAMÍLIA · em exibição TODOS OS DIAS</div>
+      </div>
+    </div>
+    <div class="scroll-hint">role para começar a sessão<span>↓</span></div>
+  </div>
+</section>
+
+<!-- ATO 1: CENAS -->
+<section class="band" id="cenas">
+  <div class="act rv"><div class="num">Ato I</div><div><h2>As cenas que eu mais amo</h2><p>Escolha um quadro da película ou aperte play e deixe o projetor rodar o filme sozinho.</p></div></div>
+  <div class="theater rv">
+    <div class="screen-wrap">
+      <div class="beam"></div>
+      <div class="screen" id="screen">
+        <div class="bg" id="bg"></div>
+        <img class="shot" id="shot" alt="">
+        <div class="vignette"></div>
+        <div class="scene-no" id="sceneNo">CENA 1</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="cbtn" id="prev" aria-label="Cena anterior">◀</button>
+      <button class="cbtn play" id="play">▶ Rodar o filme</button>
+      <button class="cbtn" id="next" aria-label="Próxima cena">▶</button>
+    </div>
+    <div class="film"><div class="strip" id="strip"></div></div>
+    <div class="script-card" aria-live="polite">
+      <div class="slug" id="slug"></div>
+      <div class="action" id="action"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ATO 2: ELENCO -->
+<section class="band">
+  <div class="act rv"><div class="num">Ato II</div><div><h2>O elenco principal</h2><p>Dois protagonistas que nunca precisaram de dublê.</p></div></div>
+  <div class="cast">
+    <article class="card rv">
+      <img src="fotos/13.webp" alt="Mãe" style="object-position:62% 40%">
+      <div class="info">
+        <div class="role">no papel de: a heroína</div>
+        <h3>Mãe</h3>
+        <p>Cura qualquer dor com um abraço, enxerga a gente por dentro e nunca, jamais, desiste de quem ama. Poder especial: transformar qualquer lugar em casa.</p>
+      </div>
+    </article>
+    <article class="card rv">
+      <img src="fotos/04.webp" alt="Pai" style="object-position:47% 30%">
+      <div class="info">
+        <div class="role">no papel de: o herói</div>
+        <h3>Pai</h3>
+        <p>Trabalhador, honesto e dono do sorriso mais fácil do mundo. Ensinou sem precisar de discurso, só com exemplo. Poder especial: deixar todo dia mais leve.</p>
+      </div>
+    </article>
+  </div>
+  <div class="extras rv"><b>Participações especiais:</b> eu, o filho mais sortudo do mundo · a vó · o cachorro mais folgado do quintal · e toda a família que esse amor juntou ao redor da mesa.</div>
+</section>
+
+<!-- ATO 3: CRÍTICA -->
+<section class="band">
+  <div class="act rv"><div class="num">Ato III</div><div><h2>O que a crítica diz</h2><p>Avaliações de um crítico muito exigente (e completamente parcial).</p></div></div>
+  <div class="press">
+    <div class="quote rv" style="--r:-1.5deg"><div class="stars">★★★★★</div><q>Impossível assistir sem chorar. Mudou a minha vida — literalmente.</q><cite>— o filho, desde o primeiro dia</cite></div>
+    <div class="quote rv" style="--r:1deg"><div class="stars">★★★★★</div><q>O casal mais bonito que o cinema já viu. Química perfeita.</q><cite>— o filho, revista Coração</cite></div>
+    <div class="quote rv" style="--r:-.5deg"><div class="stars">★★★★★</div><q>Uma obra-prima que fica melhor a cada ano. Quero continuação.</q><cite>— o filho, jornal Saudade</cite></div>
+  </div>
+  <div class="rate rv">
+    <h3>E vocês, que nota dão para o filho?</h3>
+    <div class="stars-in" id="stars"></div>
+    <output id="rateMsg">Toque nas estrelas.</output>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="finale">
+  <div class="act rv" style="justify-content:center;text-align:center"><div><h2>Fim? Nunca.</h2><p style="margin-inline:auto">Todo grande filme termina com os créditos. Este aqui só ganha mais capítulos.</p></div></div>
+  <button class="bigbtn rv" id="rollBtn">▶ Rolar os créditos</button>
+  <div class="thanks rv">Obrigado por cada sacrifício silencioso, por cada "vai dar tudo certo" e por me amarem exatamente como eu sou. <em>Vocês são o meu lugar favorito no mundo.</em></div>
+</section>
+<footer>feito cena por cena, com todo o amor, para Mãe e Pai</footer>
+</main>
+
+<!-- CRÉDITOS -->
+<div id="credits" aria-hidden="true">
+  <button class="x" id="closeCredits">Fechar ✕</button>
+  <div class="roll" id="roll">
+    <h4>estrelando</h4><div class="who">Mãe</div><div class="who">Pai</div>
+    <h4>roteiro original</h4><div class="who">A Vida</div>
+    <h4>direção</h4><div class="who">O Amor</div>
+    <h4>produção executiva</h4><div class="who">Muito trabalho, muita fé e nenhuma desistência</div>
+    <h4>figurino</h4><div class="who">As roupas que a mãe passou de madrugada</div>
+    <h4>efeitos especiais</h4><div class="who">O abraço da mãe · o sorriso do pai</div>
+    <h4>locações</h4><div class="who">A nossa casa · a beira do mar · qualquer mesa onde a gente estiver junto</div>
+    <h4>dublês</h4><div class="who">Nenhum. Vocês fizeram tudo de verdade.</div>
+    <h4>trilha sonora</h4><div class="who">Risadas de domingo</div>
+    <h4>agradecimentos especiais</h4><div class="who">A cada noite mal dormida, a cada conselho, a cada "estou orgulhoso de você"</div>
+    <div class="big">Eu amo <i>vocês</i>.</div>
+    <div class="who">hoje, amanhã e em todas as sequências.</div>
+    <img src="fotos/11.webp" alt="Família reunida ao pôr do sol">
+    <div class="end">continua…</div>
+  </div>
+</div>
+
+<script>
+{
+const SCENES=[
+ ['10','INT. SALÃO DE FESTA — O GRANDE DIA','Dois jovens de mãos dadas. Ela de branco, ele de terno. Ninguém na sala sabe ainda, mas acaba de começar a história mais bonita que eu conheço.'],
+ ['09','EXT. PRAÇA DA CIDADE — DIA','Um menino fantasiado de bicho abraça a mãe. Ela sorri como quem já sabe que esse momento vai virar lembrança para sempre.'],
+ ['14','EXT. QUINTAL — TARDE','O filho deitado no chão, o cachorro de travesseiro. A mãe se inclina para entrar na foto. Ninguém liga para a roupa suja.'],
+ ['13','EXT. FRENTE DE CASA — FIM DE TARDE','Batom vermelho, sorriso aberto. O filho se esconde atrás dela, abraçando pelo ombro. A cena mais luminosa do filme.'],
+ ['06','EXT. RUA — NOITE','Mãe e filho, cabeça encostada na cabeça. A luz é pouca, mas não precisa de mais nada.'],
+ ['03','INT. VARANDA — MANHÃ','Os dois sentados no degrau, com o mesmo meio sorriso. Dá para ver de onde o filho puxou o olhar.'],
+ ['04','INT. CASA — DIA','O pai com a camisa azul e o sorriso mais largo da família. A mãe segura a câmera. O filho espia por trás do ombro dele.'],
+ ['01','EXT. FRENTE DO HOTEL — DIA','Uma viagem em família. Três rostos espremidos num só enquadramento, e a mãe de óculos escuros comandando a selfie.'],
+ ['02','INT. QUARTO — DOMINGO DE MANHÃ','Ninguém quer levantar. A mãe no meio, protegida dos dois lados. Melhor cena de bastidores já gravada.'],
+ ['15','INT. SALÃO — NOITE DE CONQUISTA','O filho no meio, o pai e a mãe de cada lado, orgulhosos. Toda vitória desse filho tem as digitais dos dois.'],
+ ['07','EXT. BAR — TARDE DE SOL','Mesa cheia, copos pela metade, parede cor de tijolo. A família cresceu e o ponto de encontro continua sendo eles.'],
+ ['08','INT. FESTA JUNINA — NOITE','Bandeirinhas no teto, casaco, cachecol. Os protagonistas, anos depois, ainda com a mesma química do primeiro ato.'],
+ ['05','INT. CERVEJARIA — NOITE','Ele sorri de lado, ela de óculos. Um encontro de casal como se fosse o primeiro.'],
+ ['12','EXT. ORLA — PÔR DO SOL','Farol vermelho ao fundo, todo mundo reunido no deck de madeira. Até a vó entrou no plano.'],
+ ['11','EXT. ORLA — O ÚLTIMO RAIO DE SOL','O filho e a mãe em primeiro plano, o pai sorrindo logo atrás. A luz dourada diz o que o roteiro não consegue.']
+];
+const $=s=>document.querySelector(s);
+const strip=$('#strip'),shot=$('#shot'),bg=$('#bg');
+strip.innerHTML=SCENES.map((s,i)=>`<button class="frame" data-i="${i}" aria-label="Cena ${i+1}"><img src="fotos/${s[0]}.webp" alt=""><span>${i+1}</span></button>`).join('');
+let cur=-1,typeT=null,auto=null;
+
+function typeOut(el,txt,done){
+  clearTimeout(typeT);let i=0;
+  const step=()=>{i++;el.innerHTML='';el.append(txt.slice(0,i));const c=document.createElement('span');c.className='caret';el.append(c);
+    if(i<txt.length)typeT=setTimeout(step,/[.,]/.test(txt[i-1])?140:22);else{el.textContent=txt;done&&done();}};
+  step();
+}
+function show(i){
+  i=(i+SCENES.length)%SCENES.length; if(i===cur)return; cur=i;
+  const [f,slug,act]=SCENES[i];
+  shot.classList.add('fade');
+  setTimeout(()=>{
+    const src=strip.children[i].querySelector('img').src;
+    shot.src=src; shot.alt=slug;
+    bg.style.backgroundImage=`url("${src}")`;
+    shot.classList.remove('fade','zoom'); void shot.offsetWidth; shot.classList.add('zoom');
+  },350);
+  $('#sceneNo').textContent='CENA '+(i+1)+' / '+SCENES.length;
+  $('#slug').textContent=slug;
+  typeOut($('#action'),act);
+  strip.querySelectorAll('.frame').forEach((fr,k)=>fr.classList.toggle('on',k===i));
+  const fr=strip.children[i]; strip.scrollTo({left:fr.offsetLeft-strip.clientWidth/2+fr.clientWidth/2,behavior:'smooth'});
+  tick();
+}
+strip.addEventListener('click',e=>{const b=e.target.closest('.frame');if(b){stopAuto();show(+b.dataset.i);}});
+$('#prev').onclick=()=>{stopAuto();show(cur-1)};
+$('#next').onclick=()=>{stopAuto();show(cur+1)};
+function stopAuto(){clearInterval(auto);auto=null;$('#play').textContent='▶ Rodar o filme';}
+$('#play').onclick=()=>{
+  if(auto){stopAuto();return;}
+  $('#play').textContent='❚❚ Pausar'; show(cur+1); auto=setInterval(()=>show(cur+1),6500);
+};
+document.addEventListener('keydown',e=>{
+  if($('#credits').classList.contains('on')){if(e.key==='Escape')closeCredits();return;}
+  const r=$('#screen').getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight)return;
+  if(e.key==='ArrowRight'){stopAuto();show(cur+1)} if(e.key==='ArrowLeft'){stopAuto();show(cur-1)}
+});
+
+/* revelar ao rolar */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ---------- som (Web Audio) ---------- */
+let ac=null,master=null,musicOn=false,loopT=null;
+function audio(){ if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.2;master.connect(ac.destination);} if(ac.state==='suspended')ac.resume(); return ac;}
+function tone(f,t,d=1.8,v=.4,type='triangle'){
+  const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=2200;o.type=type;o.frequency.value=f;
+  o.connect(lp);lp.connect(g);g.connect(master);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.start(t);o.stop(t+d+.05);
+}
+function tick(){ if(!ac)return; const t=ac.currentTime; const b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.25;s.buffer=b;s.connect(g);g.connect(master);s.start(t);}
+const hz=n=>440*Math.pow(2,(n-69)/12);
+// tema original, valsa lenta em fá maior
+const MEL=[[72,1],[77,1],[76,.5],[74,.5],[72,2],[69,1],[70,1],[72,1],[74,3],
+           [74,1],[76,1],[77,.5],[79,.5],[81,2],[77,1],[76,1],[74,1],[72,3]];
+const CH=[[53,57,60],[58,62,65],[53,57,60],[55,58,62],[50,53,57],[58,62,65],[48,52,55],[53,57,60]];
+function playTheme(){
+  const beat=.5,t0=ac.currentTime+.1;let x=0;
+  MEL.forEach(([n,d])=>{tone(hz(n),t0+x*beat,d*beat*2.2,.32);x+=d});
+  const per=x/CH.length;
+  CH.forEach((c,i)=>c.forEach((n,k)=>tone(hz(n),t0+(i*per+k*.12)*beat,per*beat*1.3,.12,'sine')));
+  loopT=setTimeout(()=>{if(musicOn)playTheme()},x*beat*1000);
+}
+function music(on){
+  try{audio()}catch(e){return}
+  musicOn=on;$('#sound').classList.toggle('on',on);
+  if(on){clearTimeout(loopT);playTheme()}else clearTimeout(loopT);
+}
+$('#sound').onclick=()=>music(!musicOn);
+
+/* ---------- entrada: cortina + contagem ---------- */
+$('#enter').onclick=()=>{
+  try{audio()}catch(e){}
+  $('#lobby').classList.add('gone');
+  const L=$('#leader'),num=$('#leadNum'),ring=$('#ring');L.classList.add('on');
+  let n=3,start=performance.now();
+  const spin=now=>{const p=((now-start)%1000)/1000;ring.style.setProperty('--a',(p*360)+'deg');if(L.classList.contains('on'))requestAnimationFrame(spin)};
+  requestAnimationFrame(spin);
+  try{tick()}catch(e){}
+  const iv=setInterval(()=>{
+    n--;
+    if(n>0){num.textContent=n;try{tick()}catch(e){}}
+    else{
+      clearInterval(iv);L.classList.remove('on');
+      $('.valance').classList.add('on');
+      document.querySelectorAll('.curtain').forEach(c=>c.classList.remove('closed'));
+      document.body.classList.remove('locked');
+      setTimeout(()=>$('#poster').classList.add('in'),700);
+      music(true);
+    }
+  },1000);
+};
+
+/* ---------- avaliação ---------- */
+const MSG=['Só uma estrela?! Vou fingir que o dedo escorregou. Tenta de novo 😄','Duas estrelas… acho que lembraram daquele quarto bagunçado.','Três estrelas! Prometo melhorar — principalmente a parte de lavar a louça.','Quatro estrelas! Quase lá. Um abraço extra resolve?','Cinco estrelas! Mas a nota que eu dou para vocês não cabe em estrela nenhuma. ♥'];
+const st=$('#stars');
+st.innerHTML=[1,2,3,4,5].map(n=>`<button aria-label="${n} estrela${n>1?'s':''}" data-n="${n}">★</button>`).join('');
+st.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;
+  st.querySelectorAll('button').forEach((x,k)=>x.classList.toggle('lit',k<n));
+  $('#rateMsg').textContent=MSG[n-1];
+  if(ac&&n===5)[72,76,79,84].forEach((m,k)=>tone(hz(m),ac.currentTime+k*.09,1.2,.3));});
+
+/* ---------- créditos ---------- */
+const cr=$('#credits'),roll=$('#roll');
+function closeCredits(){cr.classList.remove('on');cr.setAttribute('aria-hidden','true');document.body.classList.remove('locked');}
+$('#rollBtn').onclick=()=>{roll.style.animation='none';void roll.offsetWidth;roll.style.animation='';cr.classList.add('on');cr.setAttribute('aria-hidden','false');document.body.classList.add('locked');if(!musicOn)music(true);};
+$('#closeCredits').onclick=closeCredits;
+roll.addEventListener('animationend',closeCredits);
+show(0);
+}
+</script>
+</body>
+</html>
